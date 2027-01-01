@@ -95,6 +95,9 @@ other = "Markdown is supported"
 [mastodonPrompt]
 other = "Reply to {{ .Post }} from a Mastodon or other Fediverse account to comment."
 
+[hatsuPrompt]
+other = "To comment, search for the address of {{ .Post }} in Mastodon or another Fediverse app, and reply to it."
+
 [mastodonPost]
 other = "this post"
 

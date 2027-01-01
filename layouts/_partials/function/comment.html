@@ -1,7 +1,7 @@
 {{- /* The comment configuration of a page: params.page.comment with the "comment" front matter over it, */ -}}
 {{- /* where "type" is the one comment system the page shows, or "" when it shows none. */ -}}
 {{- /* Front matter "comment: true" shows the comments of the site on the page, and "comment: false" hides them. */ -}}
-{{- $names := slice "disqus" "gitalk" "telegram" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" "remark42" -}}
+{{- $names := slice "disqus" "gitalk" "telegram" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" "remark42" "hatsu" -}}
 {{- /* Removed in 0.4.3: the service behind each of these shuts down, or has shut down. A page that uses one shows */ -}}
 {{- /* no comments and warns. */ -}}
 {{- $removed := dict
@@ -75,6 +75,12 @@
     {{- $type = "" -}}
 {{- else if and (eq $type "remark42") (not ($options.host | default "" | printf "%v" | strings.TrimSpace)) -}}
     {{- warnidf "loveit-remark42-host" "Remark42 comments are enabled, but params.page.comment.remark42.host is empty. Set it to the URL of your Remark42 server, such as https://remark42.example.com; the Remark42 comments are not shown until then." -}}
+    {{- $type = "" -}}
+{{- else if and (eq $type "hatsu") (not ($options.url | default "" | printf "%v" | strings.TrimSpace)) -}}
+    {{- warnidf "loveit-hatsu-url" "Hatsu comments are enabled, but params.page.comment.hatsu.url is empty. Set it to the URL of your Hatsu instance, such as https://hatsu.example.com; the Hatsu comments are not shown until then." -}}
+    {{- $type = "" -}}
+{{- else if and (eq $type "hatsu") (not (in (partialCached "function/home-pages.html" . .Site.Language.Lang) .)) -}}
+    {{- /* Hatsu knows only the pages of its feed, which are the posts (layouts/home.jsonfeed.json). */ -}}
     {{- $type = "" -}}
 {{- else if and (eq $type "mastodon") (not $options.url) -}}
     {{- /* The Mastodon comments are the replies to a post, so a page without the URL of a post has none. */ -}}

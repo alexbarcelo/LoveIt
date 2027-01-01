@@ -97,6 +97,49 @@ Only public and unlisted replies known to that server appear; servers requiring 
 Replies are sanitized with [DOMPurify](https://github.com/cure53/DOMPurify) from `assets/lib/dompurify/` or your configured `params.cdn.data`.
 With `params.fingerprint`, bundled-version CDN URLs (`dompurify@<version>/dist/purify.min.js`) include SRI hashes checked against the bundled file.
 
+## Hatsu comments {#hatsu}
+
+{{< version 1.0.0 >}}
+
+[Hatsu](https://hatsu.cli.rs/) is a bridge that you host, which publishes your posts to the Fediverse from the feed of your site.
+`type = "hatsu"` displays the replies to those posts, with no front matter on each page:
+
+```toml
+[outputs]
+  home = ["HTML", "RSS", "JSON", "jsonfeed"]
+
+[params.page.comment]
+  enable = true
+  type = "hatsu"
+  [params.page.comment.hatsu]
+    url = "https://hatsu.example.com"
+```
+
+The `jsonfeed` output publishes `feed.json` with all the posts of the sections in `params.home.posts.sections`, and only these pages have Hatsu comments.
+Without it, Hatsu reads the RSS feed, which has only the newest posts.
+
+On your Hatsu instance, set `HATSU_DATABASE_URL` so that it keeps its data, and create an account named after the host of your site:
+
+```sh
+curl -X POST "https://hatsu.example.com/api/v0/admin/create-account?name=blog.example.com&token=$HATSU_ACCESS_TOKEN"
+```
+
+Then redirect the discovery addresses of your site to the instance, so that people can find the account on your domain. With Netlify or Cloudflare Pages, add to `static/_redirects`:
+
+```text
+/.well-known/webfinger* https://hatsu.example.com/.well-known/webfinger 307
+/.well-known/nodeinfo* https://hatsu.example.com/.well-known/nodeinfo 307
+/.well-known/host-meta* https://hatsu.example.com/.well-known/host-meta 307
+```
+
+An account is a host name, so a language in a subdirectory, such as `example.com/es/`, cannot have its own.
+For one account per language, give each language its own `baseURL` ([multihost](https://gohugo.io/content-management/multilingual/#configure-multilingual-multihost)) and create an account for each host.
+Languages can share an instance or set `params.page.comment.hatsu.url` of their own.
+
+When comments scroll into view, the visitor's browser reads the replies from your instance.
+Replies are sanitized as for [Mastodon comments](#mastodon).
+With a Content-Security-Policy, allow the instance in `connect-src`.
+
 ## Comentario comments {#comentario}
 
 {{< version 0.4.3 >}}

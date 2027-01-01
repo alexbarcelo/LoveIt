@@ -96,6 +96,9 @@ other = "รองรับ Markdown"
 [mastodonPrompt]
 other = "ตอบกลับ{{ .Post }}จากบัญชี Mastodon หรือบัญชีเฟดิเวิร์สอื่นเพื่อแสดงความคิดเห็น"
 
+[hatsuPrompt]
+other = "หากต้องการแสดงความคิดเห็น ให้ค้นหาที่อยู่ของ{{ .Post }}ใน Mastodon หรือแอปเฟดิเวิร์สอื่น แล้วตอบกลับ"
+
 [mastodonPost]
 other = "โพสต์นี้"
 

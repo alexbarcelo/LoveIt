@@ -190,7 +190,9 @@
             {{- end -}}
         {{- end -}}
 
-        {{- /* Mastodon (Fediverse) Comment System: the replies to a post, read from the Mastodon API */ -}}
+        {{- /* Mastodon (Fediverse) and Hatsu Comment Systems: the replies to a post, read from the Mastodon API. */ -}}
+        {{- /* Hatsu makes the post itself, from the feed of the site, and has the API of its replies only. */ -}}
+        {{- $thread := dict -}}
         {{- $mastodon := $comment.mastodon | default dict -}}
         {{- if and (eq $type "mastodon") $mastodon.url -}}
             {{- /* A URL that does not parse (such as one with a bad %-escape) warns like any other bad URL. */ -}}
@@ -202,25 +204,38 @@
             {{- end -}}
             {{- $id := path.Base (strings.TrimSuffix "/" ($url.Path | default "")) -}}
             {{- if and (eq $url.Scheme "https") $url.Host (findRE `^[0-9A-Za-z]+$` $id) -}}
-                <div id="mastodon" class="comment">
-                    {{- $post := printf `<a href="%v" rel="noopener noreferrer" target="_blank">%v</a>` ($mastodon.url | htmlEscape) (T "mastodonPost") -}}
-                    <p class="mastodon-prompt">{{ dict "Post" $post | T "mastodonPrompt" | safeHTML }}</p>
-                    <p class="mastodon-status" role="status"></p>
-                    <ol class="mastodon-replies" hidden></ol>
-                </div>
-                {{- $bundled := resources.Get "lib/dompurify/purify.min.js" -}}
-                {{- $script := dict "Source" ($cdn.dompurifyJS | default "lib/dompurify/purify.min.js") "Fingerprint" $fingerprint -}}
-                {{- /* The CDN data files point at the bundled version, so the bundled file's digest checks the CDN copy. */ -}}
-                {{- $version := index (findRESubmatch `DOMPurify (\d+\.\d+\.\d+)` $bundled.Content 1) 0 1 -}}
-                {{- if and $fingerprint $cdn.dompurifyJS (strings.HasSuffix $cdn.dompurifyJS (printf "/dompurify@%v/dist/purify.min.js" $version)) -}}
-                    {{- $script = dict "Integrity" ($bundled | fingerprint $fingerprint).Data.Integrity "Crossorigin" true | merge $script -}}
-                {{- end -}}
-                {{- $assets = $assets | append (dict "partial" "plugin/script.html" "data" $script) -}}
-                {{- $i18n := dict "loading" (T "mastodonLoading") "empty" (T "mastodonEmpty") "error" (T "mastodonError") "author" (T "author") "sensitive" (T "mastodonSensitive") "attachment" (T "mastodonAttachment") -}}
-                {{- $commentConfig = dict "host" $url.Host "id" $id "i18n" $i18n | dict "mastodon" | merge $commentConfig -}}
+                {{- $thread = dict "url" $mastodon.url "prompt" "mastodonPrompt" "config" (dict "host" $url.Host "id" $id) -}}
             {{- else -}}
                 {{- warnidf "loveit-mastodon-url" "The Mastodon comment URL %q of %q is not the https URL of a post, such as https://mastodon.social/@user/123456. The comments are not shown on this page." $mastodon.url .Path -}}
             {{- end -}}
+        {{- else if eq $type "hatsu" -}}
+            {{- $hatsu := $comment.hatsu | default dict -}}
+            {{- $server := partial "function/server-url.html" $hatsu.url -}}
+            {{- if $server -}}
+                {{- /* Hatsu names the post of a page by its URL, in the URL-safe base64. */ -}}
+                {{- $id := .Permalink | base64Encode | replaceRE `\+` "-" | replaceRE `/` "_" -}}
+                {{- $thread = dict "url" .Permalink "prompt" "hatsuPrompt" "config" (dict "context" (printf "%v/api/v1/statuses/%v/context" $server $id)) -}}
+            {{- else -}}
+                {{- warnidf "loveit-hatsu-url" "The Hatsu instance URL (comment.hatsu.url) is not the http(s) URL of a server with no user, query or fragment, such as https://hatsu.example.com. The Hatsu comments are not shown on the pages that use it." -}}
+            {{- end -}}
+        {{- end -}}
+        {{- with $thread -}}
+            <div id="mastodon" class="comment">
+                {{- $post := printf `<a href="%v" rel="noopener noreferrer" target="_blank">%v</a>` (.url | htmlEscape) (T "mastodonPost") -}}
+                <p class="mastodon-prompt">{{ dict "Post" $post | T .prompt | safeHTML }}</p>
+                <p class="mastodon-status" role="status"></p>
+                <ol class="mastodon-replies" hidden></ol>
+            </div>
+            {{- $bundled := resources.Get "lib/dompurify/purify.min.js" -}}
+            {{- $script := dict "Source" ($cdn.dompurifyJS | default "lib/dompurify/purify.min.js") "Fingerprint" $fingerprint -}}
+            {{- /* The CDN data files point at the bundled version, so the bundled file's digest checks the CDN copy. */ -}}
+            {{- $version := index (findRESubmatch `DOMPurify (\d+\.\d+\.\d+)` $bundled.Content 1) 0 1 -}}
+            {{- if and $fingerprint $cdn.dompurifyJS (strings.HasSuffix $cdn.dompurifyJS (printf "/dompurify@%v/dist/purify.min.js" $version)) -}}
+                {{- $script = dict "Integrity" ($bundled | fingerprint $fingerprint).Data.Integrity "Crossorigin" true | merge $script -}}
+            {{- end -}}
+            {{- $assets = $assets | append (dict "partial" "plugin/script.html" "data" $script) -}}
+            {{- $i18n := dict "loading" (T "mastodonLoading") "empty" (T "mastodonEmpty") "error" (T "mastodonError") "author" (T "author") "sensitive" (T "mastodonSensitive") "attachment" (T "mastodonAttachment") -}}
+            {{- $commentConfig = dict "i18n" $i18n | merge .config | dict "mastodon" | merge $commentConfig -}}
         {{- end -}}
 
         {{- /* Comentario Comment System: the <comentario-comments> web component of a self-hosted Comentario server */ -}}

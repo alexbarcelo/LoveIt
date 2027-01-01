@@ -96,6 +96,9 @@ other = "Markdown stöds"
 [mastodonPrompt]
 other = "Svara på {{ .Post }} från ett Mastodon-konto eller ett annat Fediverse-konto för att kommentera."
 
+[hatsuPrompt]
+other = "Sök efter adressen till {{ .Post }} i Mastodon eller en annan Fediverse-app och svara för att kommentera."
+
 [mastodonPost]
 other = "det här inlägget"
 

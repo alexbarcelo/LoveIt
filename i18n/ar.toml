@@ -96,6 +96,9 @@ other = "يدعم Markdown"
 [mastodonPrompt]
 other = "للتعليق، ردّ على {{ .Post }} من حساب Mastodon أو حساب آخر في الفديفرس."
 
+[hatsuPrompt]
+other = "للتعليق، ابحث عن عنوان {{ .Post }} في Mastodon أو تطبيق آخر في الفديفرس، ثم ردّ عليه."
+
 [mastodonPost]
 other = "هذا المنشور"
 

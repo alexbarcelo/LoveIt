@@ -96,6 +96,9 @@ other = "Obsługuje Markdown"
 [mastodonPrompt]
 other = "Odpowiedz na {{ .Post }} z konta Mastodon lub innego konta w Fediwersum, aby dodać komentarz."
 
+[hatsuPrompt]
+other = "Aby skomentować, wyszukaj adres strony ({{ .Post }}) w Mastodonie lub innej aplikacji Fediwersum i odpowiedz na niego."
+
 [mastodonPost]
 other = "ten wpis"
 

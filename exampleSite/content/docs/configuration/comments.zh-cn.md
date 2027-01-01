@@ -97,6 +97,49 @@ comment:
 回复内容经 [DOMPurify](https://github.com/cure53/DOMPurify) 过滤，文件来自 `assets/lib/dompurify/` 或 `params.cdn.data` 配置的 CDN。
 启用 `params.fingerprint` 时，内置版本的 CDN 链接（`dompurify@<版本>/dist/purify.min.js`）会通过 SRI 与内置文件校验。
 
+## Hatsu 评论 {#hatsu}
+
+{{< version 1.0.0 >}}
+
+[Hatsu](https://hatsu.cli.rs/) 是需要自托管的桥接服务，它根据网站的订阅源将文章发布到联邦宇宙。
+设置 `type = "hatsu"` 后，页面将展示这些帖子的回复，无需在每个页面的前置参数中设置：
+
+```toml
+[outputs]
+  home = ["HTML", "RSS", "JSON", "jsonfeed"]
+
+[params.page.comment]
+  enable = true
+  type = "hatsu"
+  [params.page.comment.hatsu]
+    url = "https://hatsu.example.com"
+```
+
+`jsonfeed` 输出生成 `feed.json`，包含 `params.home.posts.sections` 中栏目的全部文章，只有这些页面显示 Hatsu 评论。
+不启用时，Hatsu 读取 RSS 订阅源，其中只有最新的文章。
+
+在你的 Hatsu 实例上设置 `HATSU_DATABASE_URL` 以保存数据，并以网站的主机名创建账号：
+
+```sh
+curl -X POST "https://hatsu.example.com/api/v0/admin/create-account?name=blog.example.com&token=$HATSU_ACCESS_TOKEN"
+```
+
+然后将网站的发现地址重定向到实例，使他人能通过你的域名找到账号。使用 Netlify 或 Cloudflare Pages 时，在 `static/_redirects` 中添加：
+
+```text
+/.well-known/webfinger* https://hatsu.example.com/.well-known/webfinger 307
+/.well-known/nodeinfo* https://hatsu.example.com/.well-known/nodeinfo 307
+/.well-known/host-meta* https://hatsu.example.com/.well-known/host-meta 307
+```
+
+账号是一个主机名，因此子目录中的语言（例如 `example.com/es/`）无法拥有单独的账号。
+如需每种语言一个账号，请为每种语言设置各自的 `baseURL`（[多主机](https://gohugo.io/content-management/multilingual/#configure-multilingual-multihost)），并为每个主机创建账号。
+各语言可以共用一个实例，也可以设置各自的 `params.page.comment.hatsu.url`。
+
+评论区进入视野时，浏览器会向你的实例读取回复。
+回复内容的过滤方式与 [Mastodon 评论](#mastodon)相同。
+使用内容安全策略 (CSP) 时，请在 `connect-src` 中允许该实例。
+
 ## Comentario 评论 {#comentario}
 
 {{< version 0.4.3 >}}

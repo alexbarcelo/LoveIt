@@ -96,6 +96,9 @@ other = "支援 Markdown"
 [mastodonPrompt]
 other = "使用 Mastodon 或其他聯邦宇宙帳號回覆{{ .Post }}即可發表留言。"
 
+[hatsuPrompt]
+other = "在 Mastodon 或其他聯邦宇宙應用程式中搜尋{{ .Post }}的網址並回覆，即可發表留言。"
+
 [mastodonPost]
 other = "這則嘟文"
 
