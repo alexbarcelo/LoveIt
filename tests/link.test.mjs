@@ -91,3 +91,31 @@ test('complete links stay as written on a site at the root', t => {
   // Although there is a page content/zh-cn/docs.md
   assert.equal(site('zh-cn/').href('language'), '/zh-cn/docs/');
 });
+
+test('links to another language have its host in multihost mode', t => {
+  const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-multihost-'));
+  t.after(() => rmSync(site, { recursive: true, force: true }));
+  const write = (file, content) => {
+    mkdirSync(path.dirname(path.join(site, file)), { recursive: true });
+    writeFileSync(path.join(site, file), content);
+  };
+  write('content/docs.en.md', '---\ntitle: Docs\n---\n');
+  write('content/docs.fr.md', '---\ntitle: Docs\n---\n');
+  write('content/post.en.md', '---\ntitle: Post\n---\n[same](docs.md) [other](docs.fr.md?a=1#b)\n');
+  write('hugo.json', JSON.stringify({
+    theme: path.basename(root), themesDir: path.dirname(root),
+    languages: { en: { weight: 1, baseURL: 'https://en.example.org/' }, fr: { weight: 2, baseURL: 'https://fr.example.org/' } },
+  }));
+  const { status, stdout, stderr } = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
+  assert.equal(status, 0, `${stdout}\n${stderr}`);
+  const read = file => readFileSync(path.join(site, 'public', file), 'utf8');
+  const href = (html, text) => html.match(new RegExp(`<a href="?([^" >]*)[^>]*>${text}</a>`))[1];
+  const post = read('en/post/index.html');
+  assert.equal(href(post, 'same'), '/docs/');
+  assert.equal(href(post, 'other'), 'https://fr.example.org/docs/?a=1#b');
+  const switches = file => [...read(file).matchAll(/<a class="?sub-menu-item"? href="?([^" >]+)"? lang=/g)].map(match => match[1]);
+  // The desktop and the mobile header each have the dropdown.
+  const hosts = page => Array(2).fill([`https://en.example.org/${page}`, `https://fr.example.org/${page}`]).flat();
+  assert.deepEqual(switches('en/docs/index.html'), hosts('docs/'));
+  assert.deepEqual(switches('en/404.html'), hosts('404.html'));
+});
