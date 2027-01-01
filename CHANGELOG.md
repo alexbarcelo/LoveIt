@@ -207,6 +207,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   heading off, add `8201` to its ID or repeat IDs in the table of contents.
 - Menu entries with a `url` such as `/about/` open the right page in every
   language of a site in a subdirectory.
+- With a `baseURL` for each language (multihost), the language switcher and relative links to
+  content files in another language open the page on the host of that language.
 - Links such as `/docs/`, in Markdown or the `link` shortcode, open the page on a
   site in a subdirectory too, and in the language of the page they are on.
 - Paths of files under `static/`, such as `/images/cover.jpg`, work on a site in a
