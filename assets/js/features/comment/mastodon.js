@@ -1,6 +1,8 @@
 // Comments from the Fediverse: the public replies to a post on a Mastodon server (or another
 // server with the Mastodon API), read from /api/v1/statuses/:id and its /context. Reply HTML comes from other servers, so it is sanitized
 // with DOMPurify and only the markup Mastodon itself writes in a post is kept.
+//
+// A Hatsu instance, which makes the post from the feed of the site, has only the /context of a post.
 
 // Replies deeper than this are listed at this depth, so that a long thread stays readable.
 const MAX_DEPTH = 3;
@@ -181,6 +183,21 @@ function renderReply(status, authorId, i18n) {
     return $article;
 }
 
+// Hatsu gives no "acct", and no particular order.
+function fromHatsu(replies) {
+    return replies
+        .map(reply => {
+            let acct = reply.account.username;
+            try {
+                acct = `${acct}@${new URL(reply.account.url).host}`;
+            } catch (_e) {
+                // Without a URL, the name alone.
+            }
+            return { ...reply, account: { ...reply.account, acct } };
+        })
+        .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+}
+
 // Builds the reply tree from the descendants, which the API lists in thread order.
 function renderReplies($list, rootId, descendants, authorId, i18n) {
     const ids = new Set(descendants.map(status => status.id));
@@ -211,12 +228,14 @@ function renderReplies($list, rootId, descendants, authorId, i18n) {
 
 async function getJSON(url, signal) {
     const response = await fetch(url, { credentials: 'omit', headers: { Accept: 'application/json' }, signal });
-    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+    if (!response.ok) {
+        throw Object.assign(new Error(`${url}: HTTP ${response.status}`), { status: response.status });
+    }
     return response.json();
 }
 
 export default function initMastodon(theme) {
-    const { host, id, i18n } = theme.config.comment.mastodon;
+    const { host, id, context: contextURL, i18n } = theme.config.comment.mastodon;
     const $root = document.querySelector('div#mastodon');
     if (!$root) return;
     const $status = $root.querySelector('.mastodon-status');
@@ -234,12 +253,20 @@ export default function initMastodon(theme) {
         const timeout = controller && window.setTimeout(() => controller.abort(), 15000);
         try {
             if (typeof DOMPurify === 'undefined' || !DOMPurify.isSupported) throw new Error('DOMPurify is not available');
-            const [status, context] = await Promise.all([
+            const [status, context] = await Promise.all(contextURL ? [
+                {},
+                // Hatsu has no context for a post that it has not read from the feed yet.
+                getJSON(contextURL, controller?.signal).catch(err => {
+                    if (err.status === 404) return {};
+                    throw err;
+                }),
+            ] : [
                 getJSON(api, controller?.signal),
                 getJSON(`${api}/context`, controller?.signal),
             ]);
-            const descendants = (Array.isArray(context.descendants) ? context.descendants : [])
+            let descendants = (Array.isArray(context.descendants) ? context.descendants : [])
                 .filter(reply => reply && reply.id && reply.account);
+            if (contextURL) descendants = fromHatsu(descendants);
             if (!descendants.length) {
                 showStatus(i18n.empty);
                 return;

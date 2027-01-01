@@ -96,6 +96,9 @@ other = "Markdown est pris en charge"
 [mastodonPrompt]
 other = "Répondez à {{ .Post }} depuis un compte Mastodon ou d’un autre serveur du Fédivers pour commenter."
 
+[hatsuPrompt]
+other = "Pour commenter, recherchez l’adresse de {{ .Post }} dans Mastodon ou une autre application du Fédivers, puis répondez-y."
+
 [mastodonPost]
 other = "cette publication"
 

@@ -96,6 +96,9 @@ other = "Markdown समर्थित है"
 [mastodonPrompt]
 other = "टिप्पणी करने के लिए Mastodon या किसी अन्य फ़ेडिवर्स खाते से {{ .Post }} का जवाब दें।"
 
+[hatsuPrompt]
+other = "टिप्पणी करने के लिए Mastodon या किसी अन्य फ़ेडिवर्स ऐप में {{ .Post }} का पता खोजें और उसका जवाब दें।"
+
 [mastodonPost]
 other = "इस पोस्ट"
 

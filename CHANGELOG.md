@@ -36,6 +36,10 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 
 ### Added
 
+- `hatsu` comments, the replies to the posts that your own
+  [Hatsu](https://hatsu.cli.rs/) instance publishes to the Fediverse, and the
+  `jsonfeed` output format, a JSON Feed of all posts for it. See
+  [Hatsu comments](https://hugoloveit.com/docs/configuration/comments/#hatsu).
 - `assets/css/custom.css` for your own styles, which needs no Dart Sass. If your
   site already loads a file of this name with `params.page.library.css`, remove
   it there.

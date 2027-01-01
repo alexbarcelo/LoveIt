@@ -451,7 +451,7 @@ enableEmoji = true
       enable = false
       # {{< version 0.4.3 >}} 页面使用的评论系统，参见 {{< link "/docs/configuration/comments/#one-system" "每个页面一个评论系统" >}}
       # 可选 "disqus"、"gitalk"、"telegram"、"utterances"、
-      # "giscus"、"waline"、"twikoo"、"mastodon"、"comentario" 和 "remark42"；为空时不显示评论
+      # "giscus"、"waline"、"twikoo"、"mastodon"、"comentario", "remark42" 和 "hatsu"；为空时不显示评论
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} 评论系统设置
       [params.page.comment.disqus]
@@ -523,6 +523,10 @@ enableEmoji = true
       # {{< version 0.4.2 >}} Mastodon（联邦宇宙）评论系统设置，参见 {{< link "/docs/configuration/comments/#mastodon" "Mastodon 评论" >}}
       [params.page.comment.mastodon]
         # 评论来源的帖子链接，在每个页面的前置参数中设置
+        url = ""
+      # {{< version 1.0.0 >}} {{< link "https://hatsu.cli.rs/" "Hatsu" >}} 评论系统设置, 见 {{< link "/docs/configuration/comments/#hatsu" "Hatsu 评论" >}}
+      [params.page.comment.hatsu]
+        # Hatsu 实例的地址
         url = ""
       # {{< version 0.4.3 >}} {{< link "https://comentario.app/" "Comentario" >}} 评论系统设置，参见 {{< link "/docs/configuration/comments/#comentario" "Comentario 评论" >}}
       [params.page.comment.comentario]

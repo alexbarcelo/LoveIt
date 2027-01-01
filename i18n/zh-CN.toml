@@ -96,6 +96,9 @@ other = "支持 Markdown"
 [mastodonPrompt]
 other = "使用 Mastodon 或其他联邦宇宙账号回复{{ .Post }}即可发表评论。"
 
+[hatsuPrompt]
+other = "在 Mastodon 或其他联邦宇宙应用中搜索{{ .Post }}的网址并回复，即可发表评论。"
+
 [mastodonPost]
 other = "这条嘟文"
 

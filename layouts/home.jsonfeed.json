@@ -1,0 +1,36 @@
+{{- /* JSON Feed 1.1 (https://www.jsonfeed.org/) of all the posts of the language, the newest first. Hatsu makes */ -}}
+{{- /* Fediverse posts from it: their title, summary and URL. It has no limit, so that every post can have comments. */ -}}
+{{- $items := slice -}}
+{{- range sort (partialCached "function/home-pages.html" . .Site.Language.Lang) "Date" "desc" -}}
+    {{- $title := .Title | plainify | htmlUnescape -}}
+    {{- $summary := .Description | default .Summary | plainify | htmlUnescape | strings.TrimSpace -}}
+    {{- /* "id" and "url" are the permalink, which the comments of the page are found by. */ -}}
+    {{- $item := dict "id" .Permalink "url" .Permalink "title" $title "content_text" ($summary | default $title) -}}
+    {{- with $summary -}}
+        {{- $item = merge $item (dict "summary" .) -}}
+    {{- end -}}
+    {{- if not .Date.IsZero -}}
+        {{- $item = merge $item (dict "date_published" (.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
+    {{- end -}}
+    {{- /* Hatsu updates its post when this changes. */ -}}
+    {{- if not .Lastmod.IsZero -}}
+        {{- $item = merge $item (dict "date_modified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+    {{- end -}}
+    {{- with .GetTerms "tags" -}}
+        {{- $tags := slice -}}
+        {{- range . -}}
+            {{- $tags = $tags | append .LinkTitle -}}
+        {{- end -}}
+        {{- $item = merge $item (dict "tags" $tags) -}}
+    {{- end -}}
+    {{- $items = $items | append $item -}}
+{{- end -}}
+
+{{- $feed := dict "version" "https://jsonfeed.org/version/1.1" "title" .Site.Title "home_page_url" .Permalink "feed_url" (.OutputFormats.Get "jsonfeed").Permalink "items" $items -}}
+{{- with .Site.Params.description -}}
+    {{- $feed = merge $feed (dict "description" .) -}}
+{{- end -}}
+{{- with (partialCached "function/language.html" .Site .Site.Language.Lang).locale -}}
+    {{- $feed = merge $feed (dict "language" (replace . "_" "-")) -}}
+{{- end -}}
+{{- $feed | jsonify (dict "noHTMLEscape" true) -}}

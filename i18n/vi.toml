@@ -96,6 +96,9 @@ other = "Hỗ trợ Markdown"
 [mastodonPrompt]
 other = "Trả lời {{ .Post }} từ tài khoản Mastodon hoặc tài khoản Fediverse khác để bình luận."
 
+[hatsuPrompt]
+other = "Để bình luận, hãy tìm địa chỉ của {{ .Post }} trong Mastodon hoặc ứng dụng Fediverse khác rồi trả lời."
+
 [mastodonPost]
 other = "bài đăng này"
 

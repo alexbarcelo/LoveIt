@@ -507,9 +507,9 @@
     [params.page.comment]
       enable = false
       # the comment system of the pages, one of "disqus", "gitalk", "telegram", "utterances",
-      # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
+      # "giscus", "waline", "twikoo", "mastodon", "comentario", "remark42" and "hatsu"; none when empty
       # 页面使用的评论系统, 可选 "disqus", "gitalk", "telegram", "utterances",
-      # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
+      # "giscus", "waline", "twikoo", "mastodon", "comentario", "remark42" 和 "hatsu"; 为空时不显示评论
       type = ""
       # Disqus comment config (https://disqus.com/)
       # Disqus 评论系统设置 (https://disqus.com/)
@@ -582,6 +582,14 @@
       [params.page.comment.mastodon]
         # URL of the post whose replies are the comments, set it in the front matter of each page
         # 评论来源的帖子链接, 在每个页面的前置参数中设置
+        url = ""
+      # Hatsu comment config (https://hatsu.cli.rs/), needs your own Hatsu instance: the replies to the posts
+      # that it makes from the feed of the site, add "jsonfeed" to the outputs of home
+      # Hatsu 评论系统设置 (https://hatsu.cli.rs/), 需要自托管的 Hatsu 实例: 显示对它根据网站订阅源发布的帖子的回复,
+      # 请在 home 的 outputs 中加入 "jsonfeed"
+      [params.page.comment.hatsu]
+        # URL of your Hatsu instance
+        # Hatsu 实例的地址
         url = ""
       # Comentario comment config (https://comentario.app/), needs your own Comentario server
       # Comentario 评论系统设置 (https://comentario.app/), 需要自托管的 Comentario 服务器
@@ -757,3 +765,13 @@
     # 可以在你的项目下相同路径存放你自己的数据文件:
     # "assets/data/cdn/"
     data = ""
+
+# Output format of the JSON Feed (https://www.jsonfeed.org/) of the posts, add "jsonfeed" to the outputs of home to publish it
+# 文章的 JSON Feed (https://www.jsonfeed.org/) 的输出格式, 在 home 的 outputs 中加入 "jsonfeed" 以生成它
+[mediaTypes."application/feed+json"]
+  suffixes = ["json"]
+[outputFormats.jsonfeed]
+  baseName = "feed"
+  mediaType = "application/feed+json"
+  isPlainText = true
+  notAlternative = true

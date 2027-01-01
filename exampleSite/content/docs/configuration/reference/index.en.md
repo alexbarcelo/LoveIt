@@ -453,7 +453,7 @@ enableEmoji = true
       enable = false
       # {{< version 0.4.3 >}} the comment system of the pages, see {{< link "/docs/configuration/comments/#one-system" "One comment system per page" >}}
       # one of "disqus", "gitalk", "telegram", "utterances",
-      # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; no comments are shown when empty
+      # "giscus", "waline", "twikoo", "mastodon", "comentario", "remark42" and "hatsu"; no comments are shown when empty
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} comment config
       [params.page.comment.disqus]
@@ -528,6 +528,10 @@ enableEmoji = true
       # {{< version 0.4.2 >}} Mastodon (Fediverse) comment config, see {{< link "/docs/configuration/comments/#mastodon" "Mastodon comments" >}}
       [params.page.comment.mastodon]
         # URL of the post whose replies are the comments, set it in the front matter of each page
+        url = ""
+      # {{< version 1.0.0 >}} {{< link "https://hatsu.cli.rs/" "Hatsu" >}} comment config, see {{< link "/docs/configuration/comments/#hatsu" "Hatsu comments" >}}
+      [params.page.comment.hatsu]
+        # URL of your Hatsu instance
         url = ""
       # {{< version 0.4.3 >}} {{< link "https://comentario.app/" "Comentario" >}} comment config, see {{< link "/docs/configuration/comments/#comentario" "Comentario comments" >}}
       [params.page.comment.comentario]

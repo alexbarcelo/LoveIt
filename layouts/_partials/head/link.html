@@ -68,6 +68,21 @@
     <link rel="feed" href="{{ .RelPermalink }}" type="application/rss+xml" title="{{ $.Site.Title }}">
 {{- end -}}
 
+{{- /* The JSON Feed of the language, when "jsonfeed" is in the outputs of home. Hatsu looks for it on the home page. */ -}}
+{{- with .Site.Home.OutputFormats.Get "jsonfeed" -}}
+    <link rel="alternate" href="{{ .Permalink }}" type="application/feed+json" title="{{ $.Site.Title }}">
+{{- end -}}
+
+{{- /* The post that a Hatsu instance makes of this page, so that a search for the URL of the page finds it */ -}}
+{{- with ((.Site.Params.page.comment | default dict).hatsu | default dict).url -}}
+    {{- $server := partial "function/server-url.html" . -}}
+    {{- if and $server $.IsPage -}}
+        {{- if in (partialCached "function/home-pages.html" $ $.Site.Language.Lang) $ -}}
+            <link rel="alternate" type="application/activity+json" href="{{ printf "%s/posts/%s" $server $.Permalink }}">
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
 {{- /* The theme styles and the assets/css/custom.css of the site, in one file. The deprecated Sass files of */ -}}
 {{- /* the site go between the two, in a file of their own: an "@import url()" works only at its top. */ -}}
 {{- $compat := partialCached "function/style-compat.html" . "style" -}}
