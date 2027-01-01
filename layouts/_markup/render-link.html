@@ -26,6 +26,10 @@
             {{- end -}}
             {{- with $page.RelPermalink -}}
                 {{- $destination = . -}}
+                {{- /* Another language is on another host in multihost mode */ -}}
+                {{- if and hugo.IsMultihost (ne $page.Lang $.Page.Lang) -}}
+                    {{- $destination = $page.Permalink -}}
+                {{- end -}}
                 {{- with $url.RawQuery -}}
                     {{- $destination = printf "%s?%s" $destination . -}}
                 {{- end -}}

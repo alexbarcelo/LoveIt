@@ -1,5 +1,6 @@
 {{- /* The language dropdown of the desktop or, with Mobile, the mobile header. */ -}}
 {{- /* It is a submenu, as in plugin/menu.html, so it looks and closes like one (assets/js/core.js). */ -}}
+{{- /* In multihost mode each language has its own host, so its links are absolute. */ -}}
 {{- $page := .Page -}}
 {{- $mobile := .Mobile | default false -}}
 {{- if hugo.IsMultilingual -}}
@@ -21,11 +22,11 @@
                 {{- if eq $page.Kind "404" -}}
                     {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
                     {{- range hugo.Sites -}}
-                        {{- partial "inline/language-link.html" (dict "Site" . "URL" (printf "%s404.html" .Home.RelPermalink) "Current" (eq .Language.Lang $page.Site.Language.Lang)) -}}
+                        {{- partial "inline/language-link.html" (dict "Site" . "URL" (printf "%s404.html" (cond hugo.IsMultihost .Home.Permalink .Home.RelPermalink)) "Current" (eq .Language.Lang $page.Site.Language.Lang)) -}}
                     {{- end -}}
                 {{- else -}}
                     {{- range $page.AllTranslations -}}
-                        {{- partial "inline/language-link.html" (dict "Site" .Site "URL" .RelPermalink "Current" (eq .Lang $page.Lang)) -}}
+                        {{- partial "inline/language-link.html" (dict "Site" .Site "URL" (cond hugo.IsMultihost .Permalink .RelPermalink) "Current" (eq .Lang $page.Lang)) -}}
                     {{- end -}}
                 {{- end -}}
             </div>
