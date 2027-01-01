@@ -1,0 +1,39 @@
+{{- /* The language dropdown of the desktop or, with Mobile, the mobile header. */ -}}
+{{- /* It is a submenu, as in plugin/menu.html, so it looks and closes like one (assets/js/core.js). */ -}}
+{{- $page := .Page -}}
+{{- $mobile := .Mobile | default false -}}
+{{- if hugo.IsMultilingual -}}
+    {{- $current := (partialCached "function/language.html" $page.Site $page.Site.Language.Lang).label -}}
+    {{- /* The mobile header has room for the code only. */ -}}
+    {{- $text := $current -}}
+    {{- $name := printf "%s: %s" (T "selectLanguage") $current -}}
+    {{- if $mobile -}}
+        {{- $text = upper $page.Site.Language.Lang -}}
+        {{- $name = printf "%s, %s" $text $name -}}
+    {{- end -}}
+    <div class="menu-item menu-parent language">
+        <details>
+            <summary class="link-like" title="{{ T "selectLanguage" }}" aria-label="{{ $name }}">
+                {{- dict "Class" "lucide:languages" | partial "plugin/icon.html" -}}
+                <span class="language-label">{{ $text }}</span>
+            </summary>
+            <div class="sub-menu">
+                {{- if eq $page.Kind "404" -}}
+                    {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
+                    {{- range hugo.Sites -}}
+                        {{- partial "inline/language-link.html" (dict "Site" . "URL" (printf "%s404.html" .Home.RelPermalink) "Current" (eq .Language.Lang $page.Site.Language.Lang)) -}}
+                    {{- end -}}
+                {{- else -}}
+                    {{- range $page.AllTranslations -}}
+                        {{- partial "inline/language-link.html" (dict "Site" .Site "URL" .RelPermalink "Current" (eq .Lang $page.Lang)) -}}
+                    {{- end -}}
+                {{- end -}}
+            </div>
+        </details>
+    </div>
+{{- end -}}
+
+{{- define "_partials/inline/language-link.html" -}}
+    {{- $language := partialCached "function/language.html" .Site .Site.Language.Lang -}}
+    <a class="sub-menu-item" href="{{ .URL }}" lang="{{ $language.locale }}" hreflang="{{ $language.locale }}"{{ if .Current }} aria-current="true"{{ end }}><bdi dir="{{ $language.direction }}">{{ $language.label }}</bdi></a>
+{{- end -}}

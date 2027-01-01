@@ -42,6 +42,11 @@
     }
   }
 
+  /* Wider than an icon, with its name. */
+  .header-tools .language:active {
+    border-radius: var(--radius-medium);
+  }
+
   #menu-mobile :is(a, summary):active {
     border-radius: var(--radius-medium);
   }
