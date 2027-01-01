@@ -895,7 +895,7 @@ test('header, share and back controls are labelled and keyboard-operable', async
   await expect(header.getByRole('button', { name: 'Search' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Clear', includeHidden: true })).toBeAttached();
   await expect(page.getByRole('combobox', { name: 'Search', includeHidden: true })).toBeAttached();
-  await expect(header.getByRole('combobox', { name: 'Select Language' })).toBeAttached();
+  await expect(header.locator('.language summary')).toHaveAccessibleName('Select Language: English');
 
   const themeSwitch = header.getByRole('button', { name: /^Switch Theme/ });
   await expect(themeSwitch).toHaveAccessibleName('Switch Theme: Auto');
@@ -1084,6 +1084,28 @@ test('mobile: submenus fold in place, with the one around the page open', async 
   await posts.locator('.menu-link').click();
   await expect(page).toHaveURL(/\/zh-cn\/posts\/$/);
 });
+
+for (const { header, width, label } of [{ header: 'desktop', width: 1280, label: 'English' }, { header: 'mobile', width: 320, label: 'EN' }]) {
+  test(`${header}: the language dropdown names the current language, stays on the screen and switches`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto('/fuse/blog/guide/');
+    const language = page.locator(`#header-${header} .language`);
+    await expect(language.locator('.language-label')).toHaveText(label);
+    await language.locator('summary').click();
+    await expect(language.locator('[aria-current]')).toHaveText('English');
+    await expect.poll(async () => {
+      const { x, width: w } = await language.locator('.sub-menu').boundingBox();
+      return x >= 0 && x + w <= width;
+    }).toBe(true);
+    const { violations } = await new AxeBuilder({ page }).include(`#header-${header}`).analyze();
+    expect(violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(language.locator('.sub-menu')).toBeHidden();
+    await language.locator('summary').click();
+    await language.locator('a[lang^=zh]').click();
+    await expect(page).toHaveURL(/\/zh-cn\/guide\/$/);
+  });
+}
 
 for (const { language, dir } of [{ language: '', dir: 'ltr' }, { language: 'ar/', dir: 'rtl' }]) {
   test(`${dir}: header, search dialog and auto TOC follow the language direction`, async ({ page }) => {

@@ -92,6 +92,9 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 
 ### Changed
 
+- The language switcher in the header shows the current language, by name on wide screens and
+  by code on phones, and opens a dropdown styled like the submenus. It is no longer a
+  `<select>`, so update custom CSS or scripts that target `.language-select`.
 - **Hugo 0.163.0** or later is required.
 - The theme supports **Chrome and Edge 131, Firefox 132, Safari 18** and later. Older
   browsers may still work, but this is no longer a goal.

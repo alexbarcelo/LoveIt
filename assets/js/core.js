@@ -39,10 +39,10 @@ export default class Theme {
         this.clickMaskEventSet.add(() => this.setMenuMobileOpen(false));
     }
 
-    // Folds the submenus of the desktop header, except the one that holds the target.
+    // Folds the submenus of the desktop header and the language dropdowns, except the one that holds the target.
     // Those of the mobile menu push the entries below down and stay as the reader left them.
     closeSubMenus(target) {
-        forEach(document.querySelectorAll('#header-desktop .menu-parent details[open]'), $details => {
+        forEach(document.querySelectorAll('#header-desktop .menu-parent details[open], #header-mobile .language details[open]'), $details => {
             if (!target || !$details.parentElement.contains(target)) $details.open = false;
         });
     }
@@ -52,14 +52,14 @@ export default class Theme {
         document.addEventListener('touchstart', () => {}, { passive: true });
         for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, event => this.closeSubMenus(event.target));
         document.addEventListener('keydown', event => {
-            const $summary = event.key === 'Escape' && document.querySelector('#header-desktop .menu-parent details[open] > summary');
+            const $summary = event.key === 'Escape' && document.querySelector('#header-desktop .menu-parent details[open] > summary, #header-mobile .language details[open] > summary');
             if (!$summary) return;
             this.closeSubMenus();
             $summary.focus();
         });
         // Wider than the room beside its parent, a submenu moves back onto the screen.
         const place = $details => {
-            if (!$details.open || !$details.closest('#header-desktop')) return;
+            if (!$details.open || $details.closest('#menu-mobile')) return;
             const $menu = $details.querySelector('.sub-menu');
             $menu.style.transform = '';
             const { left, right } = $menu.getBoundingClientRect();

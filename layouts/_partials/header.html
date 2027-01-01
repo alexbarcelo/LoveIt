@@ -44,28 +44,7 @@
                     </button>
                 {{- end -}}
                 {{- partial "plugin/theme-switch.html" . -}}
-                {{- if hugo.IsMultilingual -}}
-                <span class="menu-item language link-like" title="{{ T "selectLanguage" }}">
-                    {{ dict "Class" "lucide:languages" | partial "plugin/icon.html" }}
-                    <select class="language-select" id="language-select-desktop" aria-label="{{ T "selectLanguage" }}" onchange="location = this.value;">
-                        {{- if eq .Kind "404" -}}
-                            {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
-                            {{- range hugo.Sites -}}
-                                {{- $link := printf "%v/404.html" .LanguagePrefix -}}
-                                <option value="{{ $link }}"{{ if eq . $.Site }} selected{{ end }}>
-                                    {{- (partialCached "function/language.html" . .Language.Lang).label -}}
-                                </option>
-                            {{- end -}}
-                        {{- else -}}
-                            {{- range .AllTranslations -}}
-                                <option value="{{ .RelPermalink }}"{{ if eq .Lang $.Lang }} selected{{ end }}>
-                                    {{- (partialCached "function/language.html" . .Language.Lang).label -}}
-                                </option>
-                            {{- end -}}
-                        {{- end -}}
-                    </select>
-                </span>
-            {{- end -}}
+                {{- partial "plugin/language-switch.html" (dict "Page" .) -}}
             </div>
         </div>
     </div>
@@ -107,28 +86,7 @@
             </div>
             <div class="header-tools">
                 {{- partial "plugin/theme-switch.html" . -}}
-                {{- if hugo.IsMultilingual -}}
-                    <span class="menu-item language link-like" title="{{ T "selectLanguage" }}">
-                        {{ dict "Class" "lucide:languages" | partial "plugin/icon.html" }}
-                        <select class="language-select" id="language-select-mobile" aria-label="{{ T "selectLanguage" }}" onchange="location = this.value;">
-                            {{- if eq .Kind "404" -}}
-                                {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
-                                {{- range hugo.Sites -}}
-                                    {{- $link := printf "%v/404.html" .LanguagePrefix -}}
-                                    <option value="{{ $link }}"{{ if eq . $.Site }} selected{{ end }}>
-                                        {{- (partialCached "function/language.html" . .Language.Lang).label -}}
-                                    </option>
-                                {{- end -}}
-                            {{- else -}}
-                                {{- range .AllTranslations -}}
-                                    <option value="{{ .RelPermalink }}"{{ if eq .Lang $.Lang }} selected{{ end }}>
-                                        {{- (partialCached "function/language.html" . .Language.Lang).label -}}
-                                    </option>
-                                {{- end -}}
-                            {{- end -}}
-                        </select>
-                    </span>
-                {{- end -}}
+                {{- partial "plugin/language-switch.html" (dict "Page" . "Mobile" true) -}}
             </div>
             {{- /* Without search and entries, the menu is empty. */ -}}
             <button type="button" class="menu-toggle" id="menu-toggle-mobile" title="{{ T "menu" }}" aria-label="{{ T "menu" }}" aria-controls="menu-mobile" aria-expanded="false"{{ if not (or .Site.Params.search.enable .Site.Menus.main) }} hidden{{ end }}>
