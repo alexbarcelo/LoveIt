@@ -591,6 +591,9 @@
         # URL of your Hatsu instance
         # Hatsu 实例的地址
         url = ""
+        # Other user name of the account of the site: "@<alias>@<domain of the site>", the domain name when empty
+        # 站点账户的另一个用户名: "@<alias>@<站点域名>", 为空时使用域名
+        alias = ""
       # Comentario comment config (https://comentario.app/), needs your own Comentario server
       # Comentario 评论系统设置 (https://comentario.app/), 需要自托管的 Comentario 服务器
       [params.page.comment.comentario]

@@ -33,4 +33,8 @@
 {{- with (partialCached "function/language.html" .Site .Site.Language.Lang).locale -}}
     {{- $feed = merge $feed (dict "language" (replace . "_" "-")) -}}
 {{- end -}}
+{{- /* Hatsu extension: the account of the site is also known by this name, as "@<alias>@<domain of the site>". */ -}}
+{{- with ((.Site.Params.page.comment | default dict).hatsu | default dict).alias -}}
+    {{- $feed = merge $feed (dict "_hatsu" (dict "aliases" .)) -}}
+{{- end -}}
 {{- $feed | jsonify (dict "noHTMLEscape" true) -}}
